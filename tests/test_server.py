@@ -1,10 +1,14 @@
+import ast
 import json
+import shlex
 import threading
 import unittest
 import urllib.error
 import urllib.request
 
+from puesto.config import Endpoint, InputSpec
 from puesto.engine import Service
+from puesto.pages import snippets
 from puesto.server import make_server
 from puesto.store import Store
 
@@ -112,6 +116,25 @@ class ServerTests(unittest.TestCase):
             for raw in (b"[]", b'"pro"'):
                 status, _, text = self.request("POST", path, headers=admin, raw=raw)
                 self.assertEqual((status, json.loads(text)["error"]["code"]), (422, "invalid_input"), path)
+
+
+class SnippetTests(unittest.TestCase):
+    endpoint = Endpoint(name="e", template="x", inputs={
+        "flag": InputSpec("flag", "boolean", required=True),
+        "text": InputSpec("text", required=True, description="Mom's mug"),
+    })
+
+    def test_python_snippet_is_valid_python(self):
+        code = snippets("http://localhost:8000", self.endpoint)["Python"]
+        call = next(node for node in ast.walk(ast.parse(code)) if isinstance(node, ast.Call)
+                    and getattr(node.func, "attr", "") == "post")
+        payload = ast.literal_eval(next(kw.value for kw in call.keywords if kw.arg == "json"))
+        self.assertEqual(payload, {"flag": True, "text": "Mom's mug"})
+
+    def test_curl_snippet_survives_apostrophes(self):
+        code = snippets("http://localhost:8000", self.endpoint)["curl"]
+        args = shlex.split(code.replace("\\\n", " "))
+        self.assertEqual(json.loads(args[args.index("-d") + 1]), {"flag": True, "text": "Mom's mug"})
 
 
 class AdminOffTests(unittest.TestCase):
