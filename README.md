@@ -231,9 +231,12 @@ Errors always look like `{"error": {"code": "...", "message": "...", "request_id
 
 | HTTP | code | charged? |
 |---|---|---|
+| 400 | `invalid_json`, `invalid_idempotency_key` | no |
 | 401 | `missing_key`, `invalid_key`, `revoked_key` | no |
+| 403 | `plan_missing` (the key's plan is no longer in `puesto.toml`) | no |
 | 404 | `unknown_endpoint` | no |
 | 409 | `idempotency_conflict` | no |
+| 413 | `too_large` (the body is over 64 KB) | no |
 | 422 | `invalid_input` (with a `problems` list) | no |
 | 429 | `rate_limited` (with `Retry-After`), `quota_exceeded` | no |
 | 502 | `upstream_error`, `bad_model_output`, `output_blocked` | no |
