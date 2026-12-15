@@ -1,0 +1,48 @@
+[build-system]
+requires = ["hatchling>=1.21"]
+build-backend = "hatchling.build"
+
+[project]
+name = "puesto"
+dynamic = ["version"]
+description = "Turn an AI prompt or script into an API you can sell: customer keys, plans, quotas and a usage page."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+authors = [{ name = "Víctor Barrera" }]
+keywords = ["llm", "api", "api-keys", "monetization", "prompt", "saas", "rate-limit", "openai", "ollama"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Web Environment",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Internet :: WWW/HTTP :: HTTP Servers",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/victorbarrera1/puesto"
+Issues = "https://github.com/victorbarrera1/puesto/issues"
+Changelog = "https://github.com/victorbarrera1/puesto/blob/main/CHANGELOG.md"
+
+[project.scripts]
+puesto = "puesto.cli:main"
+
+[tool.hatch.version]
+path = "src/puesto/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/puesto"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B", "I"]
