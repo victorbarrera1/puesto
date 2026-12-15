@@ -8,6 +8,7 @@ puesto has no dependencies.
 from __future__ import annotations
 
 import hashlib
+import http.client
 import importlib
 import importlib.util
 import json
@@ -50,6 +51,8 @@ def _post_json(url: str, body: dict, headers: dict, timeout: float) -> dict:
         raise ProviderError(f"could not reach the model provider ({exc.reason})") from exc
     except TimeoutError as exc:
         raise ProviderError("the model provider took too long to answer") from exc
+    except (OSError, http.client.HTTPException) as exc:
+        raise ProviderError("the connection to the model provider was lost") from exc
     except json.JSONDecodeError as exc:
         raise ProviderError("the model provider sent a reply that is not JSON") from exc
 
