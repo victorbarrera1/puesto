@@ -14,6 +14,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
   not charged, instead of a dropped connection and a counted request.
 - Admin routes answer `422 invalid_input` when the body is JSON but not an object, instead of
   dropping the connection.
+- `invalid_input` messages keep their capitals ("JSON", enum values such as "English") instead of
+  being lowercased.
 
 ## [0.1.0] - 2026-12-15
 

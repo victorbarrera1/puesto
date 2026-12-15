@@ -214,7 +214,8 @@ class Service:
 
         inputs, problems = validate_inputs(endpoint, payload, self.config.max_input_chars)
         if problems:
-            return error(422, "invalid_input", "; ".join(problems).capitalize() + ".", problems=problems)
+            message = "; ".join(problems)
+            return error(422, "invalid_input", message[:1].upper() + message[1:] + ".", problems=problems)
 
         plan = self.config.plans[key.plan]
         with self.store.lock:
