@@ -176,9 +176,16 @@ def load_handler(config: Config, spec: str) -> Callable[..., Any]:
             loader_spec = importlib.util.spec_from_file_location(module_name, file)
             module = importlib.util.module_from_spec(loader_spec)
             sys.modules[module_name] = module
-            loader_spec.loader.exec_module(module)
+            try:
+                loader_spec.loader.exec_module(module)
+            except Exception as exc:  # noqa: BLE001 - the seller's script can raise anything
+                del sys.modules[module_name]
+                raise ProviderError(f"the script {target} could not be loaded: {type(exc).__name__}") from exc
     else:
-        module = importlib.import_module(target)
+        try:
+            module = importlib.import_module(target)
+        except Exception as exc:  # noqa: BLE001
+            raise ProviderError(f"the script {target} could not be loaded: {type(exc).__name__}") from exc
     func = getattr(module, func_name, None)
     if not callable(func):
         raise ProviderError(f"{spec}: no function named {func_name!r}")
