@@ -55,10 +55,11 @@ def example_payload(endpoint: Endpoint) -> dict:
 def snippets(base_url: str, endpoint: Endpoint) -> dict[str, str]:
     url = f"{base_url}/v1/{endpoint.name}"
     payload = json.dumps(example_payload(endpoint), ensure_ascii=False)
+    shell_payload = payload.replace("'", "'\\''")  # safe inside single quotes in a shell
     pretty = json.dumps(example_payload(endpoint), ensure_ascii=False, indent=2)
     return {
         "curl": (f"curl {url} \\\n  -H \"Authorization: Bearer $API_KEY\" \\\n"
-                 f"  -H \"Content-Type: application/json\" \\\n  -d '{payload}'"),
+                 f"  -H \"Content-Type: application/json\" \\\n  -d '{shell_payload}'"),
         "Python": ("import os, requests\n\n"
                    f"r = requests.post(\n    \"{url}\",\n"
                    "    headers={\"Authorization\": f\"Bearer {os.environ['API_KEY']}\"},\n"
