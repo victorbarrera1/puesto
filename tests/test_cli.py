@@ -49,6 +49,13 @@ class CliTests(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("puesto init", err)
 
+    def test_check_explains_a_script_that_cannot_load(self):
+        (self.project.dir / "tools.py").write_text("import module_that_does_not_exist\n", encoding="utf-8")
+        code, _, err = run("-c", self.cfg, "check")
+        self.assertEqual(code, 1)
+        self.assertIn("could not be loaded", err)
+        self.assertIn("module_that_does_not_exist", err)
+
     def test_try_parses_typed_inputs(self):
         code, out, err = run("-c", self.cfg, "try", "script", "x=21")
         self.assertEqual(code, 0, err)

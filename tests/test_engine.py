@@ -177,6 +177,15 @@ class EngineTests(unittest.TestCase):
         self.assertIn("ValueError", result.body["error"]["message"])
         self.assertNotIn("secret detail", json.dumps(result.body))
 
+    def test_script_that_cannot_load_is_free(self):
+        service = self.make()
+        (self.project.dir / "tools.py").write_text("import module_that_does_not_exist\n", encoding="utf-8")
+        with self.assertLogs("puesto", "ERROR"):
+            result = service.call(self.key, "script", {"x": 2})
+        self.assertEqual((result.status, result.body["error"]["code"]), (502, "upstream_error"))
+        self.assertIn("ModuleNotFoundError", result.body["error"]["message"])
+        self.assertEqual(self.store.recent_calls(self.store.find_key(self.key).id)[0]["charged"], False)
+
     def test_usage_for_customer(self):
         service = self.make()
         service.call(self.key, "echo", {"product": "m"})
