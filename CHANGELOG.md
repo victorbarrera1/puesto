@@ -6,6 +6,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-15
+
 ### Added
 
 - `puesto.toml`: describe your service, model, endpoints, inputs and plans in one file.
@@ -23,4 +25,5 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - CLI: `init`, `check`, `try`, `keys create|list|plan|revoke`, `usage` (with `--csv` for invoicing),
   `serve` and `export docker`.
 
-[Unreleased]: https://github.com/victorbarrera1/puesto/commits/develop
+[Unreleased]: https://github.com/victorbarrera1/puesto/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/victorbarrera1/puesto/releases/tag/v0.1.0
