@@ -20,7 +20,7 @@ class ConfigTests(unittest.TestCase):
         self.assertEqual(config.endpoints["script"].kind, "script")
         self.assertEqual(config.endpoints["echo"].inputs["tone"].default, "fun")
         self.assertEqual(config.plans["pro"].per_minute, 2)
-        self.assertEqual(config.db_path(), self.project.dir / "puesto.db")
+        self.assertEqual(config.db_path(), (self.project.dir / "puesto.db").resolve())
 
     def test_example_project_is_valid(self):
         write_files(self.project.dir, example_files(), force=True)
