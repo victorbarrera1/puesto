@@ -16,6 +16,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
   dropping the connection.
 - `invalid_input` messages keep their capitals ("JSON", enum values such as "English") instead of
   being lowercased.
+- The docs page's Python example writes booleans as `True`/`False`, and its curl example escapes
+  apostrophes, so both run as copied.
 
 ## [0.1.0] - 2026-12-15
 
