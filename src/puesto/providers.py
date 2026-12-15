@@ -8,14 +8,17 @@ puesto has no dependencies.
 from __future__ import annotations
 
 import hashlib
+import importlib
+import importlib.util
 import json
 import os
+import sys
 import urllib.error
 import urllib.request
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, Callable
 
-from .config import Endpoint, ModelConfig
+from .config import Config, Endpoint, ModelConfig
 
 
 class ProviderError(Exception):
@@ -158,3 +161,38 @@ def make_provider(model: ModelConfig):
     if model.provider == "anthropic":
         return AnthropicProvider(model)
     return MockProvider()
+
+
+def load_handler(config: Config, spec: str) -> Callable[..., Any]:
+    """Load ``file.py:function`` (relative to the config) or ``package.module:function``."""
+    target, _, func_name = spec.rpartition(":")
+    if target.endswith(".py"):
+        file = (config.base_dir / target).resolve()
+        if not file.is_file():
+            raise ProviderError(f"script {target} not found next to {config.path.name}")
+        module_name = "puesto_handler_" + hashlib.sha256(str(file).encode()).hexdigest()[:10]
+        module = sys.modules.get(module_name)
+        if module is None:
+            loader_spec = importlib.util.spec_from_file_location(module_name, file)
+            module = importlib.util.module_from_spec(loader_spec)
+            sys.modules[module_name] = module
+            loader_spec.loader.exec_module(module)
+    else:
+        module = importlib.import_module(target)
+    func = getattr(module, func_name, None)
+    if not callable(func):
+        raise ProviderError(f"{spec}: no function named {func_name!r}")
+    return func
+
+
+def run_handler(config: Config, endpoint: Endpoint, inputs: dict) -> Completion:
+    func = load_handler(config, endpoint.handler)
+    try:
+        result = func(**inputs)
+    except ProviderError:
+        raise
+    except Exception as exc:  # noqa: BLE001 - the seller's script can raise anything
+        raise ProviderError(f"the script failed: {type(exc).__name__}") from exc
+    if isinstance(result, Completion):
+        return result
+    return Completion(result, 0, 0)
