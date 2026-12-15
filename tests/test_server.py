@@ -105,6 +105,14 @@ class ServerTests(unittest.TestCase):
         self.assertEqual(self.request("POST", "/v1/echo", {"product": "m"}, self.auth(created["key"]))[0], 401)
         self.assertEqual(self.request("POST", "/admin/keys", {"name": "C", "plan": "gold"}, admin)[0], 422)
 
+    def test_admin_routes_reject_bodies_that_are_not_objects(self):
+        admin = {"Authorization": "Bearer admin-secret"}
+        _, created = self.store.create_key("B", "pro")
+        for path in ("/admin/keys", f"/admin/keys/{created.prefix}/plan"):
+            for raw in (b"[]", b'"pro"'):
+                status, _, text = self.request("POST", path, headers=admin, raw=raw)
+                self.assertEqual((status, json.loads(text)["error"]["code"]), (422, "invalid_input"), path)
+
 
 class AdminOffTests(unittest.TestCase):
     def test_admin_routes_off_without_token(self):
