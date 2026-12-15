@@ -6,6 +6,11 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- A script endpoint whose file fails to import now answers `502 upstream_error` and is not charged,
+  instead of dropping the connection and counting the request. `puesto check` shows the import error.
+
 ## [0.1.0] - 2026-12-15
 
 ### Added

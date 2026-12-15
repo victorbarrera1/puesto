@@ -75,7 +75,8 @@ def cmd_check(args, config: Config) -> int:
             try:
                 load_handler(config, endpoint.handler)
             except ProviderError as exc:
-                print(f"error: {exc}", file=sys.stderr)
+                cause = f" ({exc.__cause__})" if exc.__cause__ else ""
+                print(f"error: {exc}{cause}", file=sys.stderr)
                 return 1
     for plan in config.plans.values():
         print(f"    plan {plan.name:<10} {plan.monthly_requests:>8,} / month  "
