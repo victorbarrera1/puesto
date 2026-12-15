@@ -1,0 +1,19 @@
+name: Feature request
+description: An idea that would help you sell your AI prompt or script.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What are you trying to sell or run, and what gets in the way?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What you would like puesto to do
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: What you do today instead
