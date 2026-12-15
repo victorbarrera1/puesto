@@ -164,6 +164,12 @@ class EngineTests(unittest.TestCase):
         result = service.call(self.key, "data", {"n": 3})
         self.assertEqual((result.status, result.body["error"]["code"]), (502, "bad_model_output"))
 
+    def test_invalid_input_message_keeps_its_capitals(self):
+        service = self.make()
+        result = service.call(self.key, "echo", ["mug"])
+        self.assertEqual(result.status, 422)
+        self.assertTrue(result.body["error"]["message"].startswith("Send a JSON object"), result.body)
+
     def test_script_endpoint(self):
         service = self.make()
         result = service.call(self.key, "script", {"x": 2.5})
