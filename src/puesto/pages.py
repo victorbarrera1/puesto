@@ -62,7 +62,7 @@ def snippets(base_url: str, endpoint: Endpoint) -> dict[str, str]:
         "Python": ("import os, requests\n\n"
                    f"r = requests.post(\n    \"{url}\",\n"
                    "    headers={\"Authorization\": f\"Bearer {os.environ['API_KEY']}\"},\n"
-                   f"    json={payload},\n    timeout=60,\n)\nprint(r.json()[\"output\"])"),
+                   f"    json={example_payload(endpoint)!r},\n    timeout=60,\n)\nprint(r.json()[\"output\"])"),
         "JavaScript": (f"const r = await fetch(\"{url}\", {{\n  method: \"POST\",\n"
                        "  headers: {\n    \"Authorization\": `Bearer ${process.env.API_KEY}`,\n"
                        "    \"Content-Type\": \"application/json\",\n  },\n"
