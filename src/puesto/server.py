@@ -124,6 +124,9 @@ def make_handler(service: Service, admin_token: str | None = None):
             payload, problem = self.read_json()
             if problem:
                 return self.send_result(problem)
+            if not isinstance(payload, dict):
+                return self.send_result(error(422, "invalid_input",
+                                              "Send a JSON object, for example {\"plan\": \"pro\"}."))
             store, plans = service.store, service.config.plans
             if path == "/admin/keys":
                 name, plan = str(payload.get("name", "")).strip(), payload.get("plan", "")
