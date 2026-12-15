@@ -12,6 +12,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
   instead of dropping the connection and counting the request. `puesto check` shows the import error.
 - A model provider that closes the connection without answering now gives `502 upstream_error`,
   not charged, instead of a dropped connection and a counted request.
+- Admin routes answer `422 invalid_input` when the body is JSON but not an object, instead of
+  dropping the connection.
 
 ## [0.1.0] - 2026-12-15
 
