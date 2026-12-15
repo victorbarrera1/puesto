@@ -1,5 +1,6 @@
 import ast
 import json
+import shlex
 import threading
 import unittest
 import urllib.error
@@ -129,6 +130,11 @@ class SnippetTests(unittest.TestCase):
                     and getattr(node.func, "attr", "") == "post")
         payload = ast.literal_eval(next(kw.value for kw in call.keywords if kw.arg == "json"))
         self.assertEqual(payload, {"flag": True, "text": "Mom's mug"})
+
+    def test_curl_snippet_survives_apostrophes(self):
+        code = snippets("http://localhost:8000", self.endpoint)["curl"]
+        args = shlex.split(code.replace("\\\n", " "))
+        self.assertEqual(json.loads(args[args.index("-d") + 1]), {"flag": True, "text": "Mom's mug"})
 
 
 class AdminOffTests(unittest.TestCase):
