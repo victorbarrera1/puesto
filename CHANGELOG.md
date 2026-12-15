@@ -10,6 +10,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 - A script endpoint whose file fails to import now answers `502 upstream_error` and is not charged,
   instead of dropping the connection and counting the request. `puesto check` shows the import error.
+- A model provider that closes the connection without answering now gives `502 upstream_error`,
+  not charged, instead of a dropped connection and a counted request.
 
 ## [0.1.0] - 2026-12-15
 

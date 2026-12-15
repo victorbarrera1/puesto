@@ -1,5 +1,6 @@
 import json
 import os
+import socket
 import threading
 import unittest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -54,6 +55,29 @@ class FakeModelServer:
 
 
 ENDPOINT = Endpoint(name="e", template="x")
+
+
+class ClosingServer:
+    """Accepts a connection and closes it without answering."""
+
+    def __init__(self):
+        self.sock = socket.socket()
+        self.sock.bind(("127.0.0.1", 0))
+        self.sock.listen()
+        self.url = f"http://127.0.0.1:{self.sock.getsockname()[1]}"
+        threading.Thread(target=self.serve, daemon=True).start()
+
+    def serve(self):
+        while True:
+            try:
+                conn, _ = self.sock.accept()
+            except OSError:
+                return
+            conn.recv(65536)
+            conn.close()
+
+    def close(self):
+        self.sock.close()
 
 
 class ProviderTests(unittest.TestCase):
@@ -111,6 +135,14 @@ class ProviderTests(unittest.TestCase):
         with self.assertRaises(ProviderError) as ctx:
             OllamaProvider(model).complete(ENDPOINT, "", "u", {})
         self.assertIn("could not reach", str(ctx.exception))
+
+    def test_dropped_connection(self):
+        closing = ClosingServer()
+        self.addCleanup(closing.close)
+        model = ModelConfig(provider="ollama", name="m", base_url=closing.url, timeout_seconds=5)
+        with self.assertRaises(ProviderError) as ctx:
+            OllamaProvider(model).complete(ENDPOINT, "", "u", {})
+        self.assertIn("connection to the model provider was lost", str(ctx.exception))
 
     def test_mock_is_deterministic_and_free(self):
         a = MockProvider().complete(ENDPOINT, "s", "u", {"x": 1})
